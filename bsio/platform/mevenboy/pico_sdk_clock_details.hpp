@@ -9,10 +9,14 @@ namespace clock_details
 {
 
 /* TODO standard API for my clocks... think about utilizing the C++ library chrono? */
+
+/**
+    Interface that fulfills embp::clock_details requirements... (should make it a concept, no?)
+ */
 struct pico_sdk_steady_clock 
 {
     using time_base_t = absolute_time_t;
-    using time_diff_t = int64_t;
+    using time_diff_t = int64_t; /* in microseconds */
 
     [[nodiscard]] static time_base_t now() noexcept
     {
@@ -26,7 +30,12 @@ struct pico_sdk_steady_clock
     {
         return delayed_by_us(point, dur);
     }
+    [[nodiscard]] static time_base_t to_time_base(time_diff_t dur) noexcept
+    {
+        return static_cast<time_base_t>(dur);
+    }
 };
+
 } // namespace clock_details
 
 #endif

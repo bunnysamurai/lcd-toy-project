@@ -6,7 +6,6 @@
 #include "level_utils.hpp"
 
 #include <cstring>
-#include <pico/time.h>
 
 namespace chippie::level_6
 {

@@ -3,8 +3,6 @@
 
 #include "state.hpp"
 
-#include "pico/time.h"
-
 #include <cstdint>
 
 namespace chippie

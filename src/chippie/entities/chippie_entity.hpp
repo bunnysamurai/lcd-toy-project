@@ -20,7 +20,7 @@ namespace chippie::chippie
 
     @return Period between individual moves, in microseconds.
  */
-[[nodiscard]] uint64_t get_velocity() noexcept;
+[[nodiscard]] steady_clock_source::time_diff_t get_velocity() noexcept;
 
 } // namespace chippie::chippie
 

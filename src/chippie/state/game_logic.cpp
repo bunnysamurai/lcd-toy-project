@@ -7,9 +7,8 @@
 #include "chippie/events/event.hpp"
 
 #include <algorithm>
+#include <cstdint>
 #include <utility>
-
-#include <pico/time.h>
 
 // #define DEBUG_PRINT
 #ifdef DEBUG_PRINT

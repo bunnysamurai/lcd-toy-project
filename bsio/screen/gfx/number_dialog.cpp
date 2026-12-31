@@ -9,7 +9,7 @@
 #include "embp/constexpr_numeric.hpp"
 #include "shapes.hpp"
 
-#include "pico/time.h"
+#include "platform/platform.hpp"
 
 #include <cstdint>
 #include <cstring>
@@ -113,7 +113,7 @@ static constexpr MenuConfig g_cfg{.startcol = 1, .startline = 1};
         {
             break;
         }
-        sleep_ms(10);
+        bsio::platform::sleep_for_ms(10);
     }
 
     return result;
@@ -204,7 +204,7 @@ int number_dialog::process_dialog() noexcept
         case UserInstruction::EXIT:
             return number;
         }
-        sleep_ms(100);
+        bsio::platform::sleep_for_ms(100);
     }
 }
 

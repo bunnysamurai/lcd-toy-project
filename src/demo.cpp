@@ -7,24 +7,22 @@
 #include <cstdint>
 #include <string_view>
 
-#include "pico/printf.h"
-#include "pico/rand.h"
-#include "pico/stdio.h"
-#include "pico/time.h"
-
+#include "common/rng.hpp"
+#include "common/time_utils.hpp"
+#include "common/utilities.hpp"
 #include "gamepad/gamepad.hpp"
+#include "platform/platform.hpp"
+#include "platform/printf.hpp"
+#include "platform/time.hpp"
 #include "screen/TileDef.h"
 #include "screen/constexpr_tile_utils.hpp"
 #include "screen/gfx/shapes.hpp"
 #include "screen/screen.hpp"
 
-#include "common/pico_sdk_clock_details.hpp"
-#include "common/rng.hpp"
-#include "common/time_utils.hpp"
-#include "common/utilities.hpp"
-
 namespace demo
 {
+
+using clock = bsio::platform::steady_clock;
 
 void fill_routine(const screen::Tile &tile) noexcept
 {
@@ -117,7 +115,7 @@ void run_color_rando_art() noexcept
             {
                 for (size_t xx = 0; xx < (dims.width >> 1); xx += tilelist[0].side_length)
                 {
-                    const auto r{get_rand_32() & 0b11};
+                    const auto r{bsio::platform::prng() & 0b11};
                     const auto &rtile{tilelist[r]};
                     screen::draw_tile(xx, yy, rtile);
                     screen::draw_tile(dims.width - xx - rtile.side_length, yy, rtile);
@@ -128,7 +126,7 @@ void run_color_rando_art() noexcept
         }
         else if (rando_select == 1)
         {
-            const auto r{get_rand_32() & 0b1111};
+            const auto r{bsio::platform::prng() & 0b1111};
             const auto color{(r & 0b11) + 1};
             screen::fill_screen(CYAN);
 
@@ -156,18 +154,18 @@ void run_color_rando_art() noexcept
     screen::init_clut(std::data(Demo_Palette), std::size(Demo_Palette));
     screen::fill_screen(CYAN | (CYAN << 4));
 
-    absolute_time_t prev_time{get_absolute_time()};
+    auto prev_time{clock::now()};
     uint32_t selection_idx{1};
     random_routine(selection_idx);
     while (true)
     {
-        const auto now{get_absolute_time()};
-        if (absolute_time_diff_us(prev_time, now) > 2000000)
+        const auto now{clock::now()};
+        if (clock::time_diff(prev_time, now) > clock::time_diff_t{2000000})
         {
             random_routine(selection_idx);
-            prev_time += 2000000;
+            prev_time = clock::increment_time_point(prev_time, clock::time_diff_t{2000000});
         }
-        sleep_ms(1);
+        bsio::platform::sleep_for_ms(1);
         const auto state{gamepad::five::get()};
         if (state.etc)
         {
@@ -242,11 +240,12 @@ void run_linebounce_screensaver() noexcept
     screen::init_clut(std::data(Demo_Palette), std::size(Demo_Palette));
     screen::fill_screen(BLACK | (BLACK << 4));
 
-    embp::timer<clock_details::pico_sdk_steady_clock> button_timer{1000};
-    embp::timer<clock_details::pico_sdk_steady_clock> update_timer{1 << 14}; /* timer kicks every 1/60 seconds-ish. */
-    embp::timer<clock_details::pico_sdk_steady_clock> draw_timer{33'333};
-    embp::perf_timer<clock_details::pico_sdk_steady_clock> compute_perf;
-    embp::perf_timer<clock_details::pico_sdk_steady_clock> draw_perf;
+    embp::timer<bsio::platform::steady_clock> button_timer{clock::time_diff_t{1000}};
+    embp::timer<bsio::platform::steady_clock> update_timer{
+        clock::time_diff_t{1 << 14}}; /* timer kicks every 1/60 seconds-ish. */
+    embp::timer<bsio::platform::steady_clock> draw_timer{clock::time_diff_t{33'333}};
+    embp::perf_timer<bsio::platform::steady_clock> compute_perf;
+    embp::perf_timer<bsio::platform::steady_clock> draw_perf;
     std::array<screen::gfx::Point, std::size(position)> prvpoints{};
     std::array<screen::gfx::Point, std::size(position)> points{};
     std::array<uint32_t, 3> colorarray{RED, GREEN, BLUE}; /* one for each parallelogram */
@@ -370,7 +369,7 @@ void run_linebounce_screensaver() noexcept
     }
     {
         const auto [mean_time_us, max_time_us, sample_count]{draw_perf.get_results()};
-        const int rough_fps{1'000'000 / mean_time_us};
+        const int rough_fps{1'000'000 / bsio::platform::to_integral_microseconds(mean_time_us)};
         printf("|---------------------------------------|\n");
         printf("|        ** drawing the lines **        |\n");
         printf("|-----------|-----------|-----|---------|\n");
@@ -389,28 +388,24 @@ void run_text_animation() noexcept
     printf("+------------------+\n");
     printf("| Meven 2040 Demo! |\n");
     printf("+------------------+\n");
-    sleep_ms(1000);
+    bsio::platform::sleep_for_ms(1000);
     while (true)
     {
         // run an animation, by hand
         printf("C:\\> ");
-        // sleep_ms(500);
-        sleep_ms(100);
+        bsio::platform::sleep_for_ms(100);
         static constexpr std::string_view the_stuff{
             R"(This is a story all about how my life got switched turned upside down so take a minute just sit right there while I tell you howibecametheprince of a town called BelAir.)"};
         for (const auto c : the_stuff)
         {
             printf("%c", c);
-            sleep_ms(10);
+            bsio::platform::sleep_for_ms(10);
         }
-        // sleep_ms(500);
-        sleep_ms(100);
+        bsio::platform::sleep_for_ms(100);
         printf("\n");
-        // sleep_ms(100);
-        sleep_ms(20);
+        bsio::platform::sleep_for_ms(20);
         printf("Bad batch file or command\n");
-        // sleep_ms(200);
-        sleep_ms(50);
+        bsio::platform::sleep_for_ms(50);
     }
 }
 
@@ -430,7 +425,7 @@ void initialize_cool_touch_demo() noexcept
     screen::set_format(screen::Format::RGB565_LUT4);
     screen::init_clut(std::data(Demo_Palette), std::size(Demo_Palette));
     fill_routine(emerald);
-    sleep_ms(1000000);
+    bsio::platform::sleep_for_ms(1000000);
 }
 
 [[nodiscard]] screen::TouchReport to_pixelspace(screen::TouchReport rawloc) noexcept
@@ -516,7 +511,7 @@ void take_cool_touch_action(screen::TouchReport touch_loc) noexcept
 } // namespace
 
 #if 0
-static constexpr int64_t DOUBLE_TAP_PERIOD_THRESHOLD_US{550 * 1000}; /* 100 ms? */
+static constexpr clock::time_diff_t DOUBLE_TAP_PERIOD_THRESHOLD_US{550 * 1000}; /* 100 ms? */
 void run_touch_demo(TouchConfig cfg) noexcept
 {
     /* sample about every 10 ms?
@@ -527,7 +522,7 @@ void run_touch_demo(TouchConfig cfg) noexcept
     initialize_cool_touch_demo();
 
     // screen::TouchReport touch_to_undo{.x = -1};
-    absolute_time_t time_since_last_pen_up{0};
+    clock::time_base_t time_since_last_pen_up{0};
     screen::TouchReport touch_since_last_pen_up{};
     screen::TouchReport touch;
     screen::TouchReport prv_touch;
@@ -558,8 +553,8 @@ void run_touch_demo(TouchConfig cfg) noexcept
             }
             break;
         case TouchMachine::PEN_UP:
-            const auto now{get_absolute_time()};
-            const auto timediff{absolute_time_diff_us(time_since_last_pen_up, now)};
+            const auto now{clock::now()};
+            const auto timediff{clock::time_diff(time_since_last_pen_up, now)};
             if (timediff < DOUBLE_TAP_PERIOD_THRESHOLD_US &&
                 // timediff > DOUBLE_TAP_PERIOD_THRESHOLD_US / 2 &&
                 std::abs(touch_since_last_pen_up.x - prv_touch.x) < 30 &&
@@ -577,7 +572,7 @@ void run_touch_demo(TouchConfig cfg) noexcept
             state = TouchMachine::WAIT;
             // touch_to_undo = prv_touch;
         }
-        sleep_ms(TOUCH_POLL_INTERVAL_MS);
+        bsio::platform::sleep_for_ms(TOUCH_POLL_INTERVAL_MS);
     }
 }
 #endif

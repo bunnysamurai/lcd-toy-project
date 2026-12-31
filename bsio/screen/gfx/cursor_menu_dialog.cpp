@@ -7,7 +7,7 @@
 #include <span>
 #include <utility>
 
-#include "pico/time.h"
+#include "platform/platform.hpp"
 
 #include "../../gamepad/gamepad.hpp"
 #include "../../utils/Cursor.hpp"
@@ -87,7 +87,7 @@ static constexpr MenuConfig g_cfg{.startcol = 1, .startline = 2, .row_spacing = 
         {
             break;
         }
-        sleep_ms(10);
+        bsio::platform::sleep_for_ms(10);
     }
 
     return result;

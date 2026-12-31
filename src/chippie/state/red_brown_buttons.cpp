@@ -28,7 +28,7 @@ namespace
 
 } // namespace
 
-void red_button::generate(state &game_state, const uint64_t next_move_time) noexcept
+void red_button::generate(state &game_state, const steady_clock_source::time_base_t next_move_time) noexcept
 {
     const auto next_uuid{find_next_uuid(game_state)};
 

@@ -2,12 +2,12 @@
 
 #include "pico/stdlib.h"
 
-BlinkStatus::BlinkStatus(Milliseconds period_ms) : m_period{period_ms}
+BlinkStatus::BlinkStatus(Milliseconds period_ms) noexcept : m_period{period_ms}
 {
     init_gpio();
 }
 
-void BlinkStatus::blink_forever()
+void BlinkStatus::blink_forever() noexcept
 {
     while (true)
     {
@@ -17,7 +17,7 @@ void BlinkStatus::blink_forever()
     }
 }
 
-void BlinkStatus::init_gpio()
+void BlinkStatus::init_gpio() noexcept
 {
     gpio_init(PICO_DEFAULT_LED_PIN);
     gpio_set_dir(PICO_DEFAULT_LED_PIN, GPIO_OUT);

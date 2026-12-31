@@ -12,7 +12,7 @@
 #include <algorithm>
 #include <cstddef>
 
-#include <pico/types.h>
+// #include <pico/types.h>
 
 // #define DEBUG_PRINT
 #ifdef DEBUG_PRINT
@@ -31,8 +31,8 @@ namespace chippie::chippie
 */
 namespace
 {
-constexpr uint64_t CHIPPIE_BUTTON_POLL_US{100'000};                /* every 100 ms? */
-constexpr uint64_t CHIPPIE_HOLD_TIME_AFTER_BUTTON_PRESS_US{1'000}; /* every 1 ms? */
+constexpr steady_clock_source::time_diff_t CHIPPIE_BUTTON_POLL_US{100'000};                /* every 100 ms? */
+constexpr steady_clock_source::time_diff_t CHIPPIE_HOLD_TIME_AFTER_BUTTON_PRESS_US{1'000}; /* every 1 ms? */
 bool wait_for_release;
 steady_clock_source::time_base_t hold_time_point;
 
@@ -270,7 +270,7 @@ entity_state_machine get_state_functions() noexcept
 
     @return Period between individual moves, in microseconds.
  */
-[[nodiscard]] uint64_t get_velocity() noexcept
+[[nodiscard]] steady_clock_source::time_diff_t get_velocity() noexcept
 {
     return CHIPPIE_BUTTON_POLL_US;
 }

@@ -45,7 +45,7 @@ struct state
     Grid hint_print_grid;
     Grid inventory_grid;
 
-    static constexpr int COUNTDOWN_US{1'000'000};
+    static constexpr game_clock_t::time_diff_t COUNTDOWN_US{1'000'000};
     /* used by the "Time Remaining" element on the game's GUI */
     game_clock_t::time_base_t entity_epoch_start;
     game_clock_t the_clock;

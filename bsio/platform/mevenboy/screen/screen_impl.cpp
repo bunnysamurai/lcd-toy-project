@@ -6,7 +6,7 @@
 
 #include "dispWaveshareLcd.h"
 #include "pinout.h"
-#include "screensize.h"
+#include "screensize.hpp"
 
 #include "embp/circular_array.hpp"
 

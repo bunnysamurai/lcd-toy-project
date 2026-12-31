@@ -7,7 +7,7 @@
 
 #define DEBUG_PRINT
 #ifdef DEBUG_PRINT
-#include "pico/printf.h"
+#include "platform/printf.hpp"
 #endif
 
 namespace chippie::moveable_block_entity
@@ -24,7 +24,7 @@ namespace chippie::moveable_block_entity
 namespace
 {
 
-constexpr uint64_t MOVEABLE_BLOCK_VELOCITY_US{1'000}; /* time is in us */
+constexpr steady_clock_source::time_diff_t MOVEABLE_BLOCK_VELOCITY_US{1'000}; /* time is in us */
 
 [[nodiscard]] std::pair<Grid::Location, direction> move_if_chippie_is_on_us(const entity &ent) noexcept
 {
@@ -32,9 +32,9 @@ constexpr uint64_t MOVEABLE_BLOCK_VELOCITY_US{1'000}; /* time is in us */
         then it is ALWAYS okay to move.  This is because by design part of the logic to move this block is contained in
         chippie_entity.cpp, a la, chippie will check if the space behind the block is clear to move.
 
-        It's also required that moveable blocks are processed before any other entities in the entity list. 
+        It's also required that moveable blocks are processed before any other entities in the entity list.
         Although for the life of me I can't remember why... it might have been fixed when we updated
-        the chippie_entity code to check for clear terrain AND no other entities present in the 
+        the chippie_entity code to check for clear terrain AND no other entities present in the
         candidate location for the moveable block.
     */
 
@@ -95,8 +95,8 @@ constexpr uint64_t MOVEABLE_BLOCK_VELOCITY_US{1'000}; /* time is in us */
 |_|    \__,_|_.__/|_|_|\___|
 
 */
-[[nodiscard]] entity create(state &game_state, Grid::Location xy, direction dir, uint8_t uuid,
-                            uint64_t next_time) noexcept
+entity create(state &game_state, Grid::Location xy, direction dir, uint8_t uuid,
+              steady_clock_source::time_base_t next_time) noexcept
 {
     return {
         .loc = xy,
@@ -120,7 +120,7 @@ entity_state_machine get_state_functions() noexcept
     };
 }
 
-[[nodiscard]] uint64_t get_velocity() noexcept
+[[nodiscard]] steady_clock_source::time_diff_t get_velocity() noexcept
 {
     return MOVEABLE_BLOCK_VELOCITY_US;
 }

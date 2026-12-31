@@ -8,7 +8,9 @@
 namespace chippie::water_glider
 {
 
-[[nodiscard]] entity create(state &game_state, Grid::Location, direction, uint8_t, uint64_t next_time = 0) noexcept;
+[[nodiscard]] entity create(state &game_state, Grid::Location xy, direction dir, uint8_t uuid,
+                            steady_clock_source::time_base_t next_time = {}) noexcept;
+
 [[nodiscard]] entity_state_machine get_state_functions() noexcept;
 
 /**
@@ -16,7 +18,7 @@ namespace chippie::water_glider
 
     @return Period between individual moves, in microseconds.
  */
-[[nodiscard]] uint64_t get_velocity() noexcept;
+[[nodiscard]] steady_clock_source::time_diff_t get_velocity() noexcept;
 
 } // namespace chippie::water_glider
 

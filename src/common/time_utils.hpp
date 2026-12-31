@@ -1,10 +1,9 @@
 #if !defined(TIME_UTILS_HPP)
 #define TIME_UTILS_HPP
 
-#include <utility>
 #include <algorithm>
-
-#include <pico/printf.h>
+#include <cstdint>
+#include <utility>
 
 namespace embp
 {
@@ -121,7 +120,7 @@ template <class clock_details> class pauseable_clock final
     [[nodiscard]] constexpr time_base_t now() const noexcept
     {
         /* duration since the epoch base */
-        return time_diff(m_base, clock_details::now());
+        return clock_details::to_time_base(time_diff(m_base, clock_details::now()));
     }
     [[nodiscard]] constexpr time_diff_t time_diff(time_base_t from, time_base_t to) const noexcept
     {
@@ -153,6 +152,10 @@ template <class clock_details> class pauseable_clock final
   private:
     time_base_t m_base;
     time_base_t m_pause_point;
+
+    [[nodiscard]] constexpr time_diff_t normalize(time_diff_t abs_interval) noexcept
+    {
+    }
 };
 
 } // namespace embp

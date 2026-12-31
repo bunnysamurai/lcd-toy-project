@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.19)
 
+set_property(CACHE CHIPPIE_GENDER PROPERTY STRINGS "male" "female")
+
 # application
 
 add_executable(${PROJECT_NAME} 
     main.cpp
-    status_utilities.cpp
     common/rng.cpp
     demo.cpp
     snake/snake.cpp
@@ -125,33 +126,40 @@ target_compile_features(${PROJECT_NAME} PRIVATE cxx_std_20)
 target_compile_options(${PROJECT_NAME} PRIVATE -O3)
 target_link_options(${PROJECT_NAME} PRIVATE -flto)
 target_include_directories(${PROJECT_NAME} PRIVATE ${CMAKE_CURRENT_LIST_DIR})
-#target_compile_definitions(${PROJECT_NAME} PRIVATE -DCHIPPIE_IS_GIRL)
+if( CHIPPIE_GENDER STREQUAL "female" )
+    message(STATUS "Chippie is a girl")
+    target_compile_definitions(${PROJECT_NAME} PRIVATE -DCHIPPIE_IS_GIRL)
+else()
+    message(STATUS "Chippie is a boy")
+endif()
 
 target_link_libraries(${PROJECT_NAME} PRIVATE 
-    pico_stdlib 
-    pico_multicore
-    pico_rand
+    # pico_stdlib 
+    # pico_multicore
+    # pico_rand
     bsio
     ben_shell
 )
 
-pico_add_extra_outputs(${PROJECT_NAME})
+if( NOT PLATFORM_CONFIG STREQUAL "desktop" )
+    pico_add_extra_outputs(${PROJECT_NAME})
 
-# add elf-size-analyze and size -A -d to generate reports
+    # add elf-size-analyze and size -A -d to generate reports
 
-add_custom_command(TARGET ${PROJECT_NAME} 
-    POST_BUILD
-    COMMAND 
-        elf-size-analyze -HaR ${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}.elf -W > ram_report.html
-)
-add_custom_command(TARGET ${PROJECT_NAME} 
-    POST_BUILD
-    COMMAND 
-        elf-size-analyze -HaF ${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}.elf -W > ROM_report.html
-)
-add_custom_command(TARGET ${PROJECT_NAME} 
-    POST_BUILD
-    COMMAND 
-        size -A -d ${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}.elf > sections_report.md
-)
-# add_custom_target(${PROJECT_NAME}_reports ALL DEPENDS )
+    add_custom_command(TARGET ${PROJECT_NAME} 
+        POST_BUILD
+        COMMAND 
+            elf-size-analyze -HaR ${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}.elf -W > ram_report.html
+    )
+    add_custom_command(TARGET ${PROJECT_NAME} 
+        POST_BUILD
+        COMMAND 
+            elf-size-analyze -HaF ${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}.elf -W > ROM_report.html
+    )
+    add_custom_command(TARGET ${PROJECT_NAME} 
+        POST_BUILD
+        COMMAND 
+            size -A -d ${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}.elf > sections_report.md
+    )
+    # add_custom_target(${PROJECT_NAME}_reports ALL DEPENDS )
+endif()

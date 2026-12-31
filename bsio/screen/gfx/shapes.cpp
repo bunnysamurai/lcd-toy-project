@@ -7,7 +7,7 @@
 
 #include "../screen.hpp"
 
-#include "pico.h"
+// #include "pico.h"
 
 namespace screen::gfx
 {
@@ -90,7 +90,11 @@ static inline void handle_vertical_line_case(uint32_t ystart, uint32_t ystop, ui
  * format.
  * @param thickenss Border thickness.  A value of '0' is undefined.
  */
-void __time_critical_func(draw_line)(Point p1, Point p2, uint32_t value, uint16_t thickness) noexcept
+// FIXME test that these functiona attributes actually make a performance difference... then handle their inclusion
+// appropriately when building for the desktop platform
+
+// void __time_critical_func(draw_line)(Point p1, Point p2, uint32_t value, uint16_t thickness) noexcept
+void draw_line(Point p1, Point p2, uint32_t value, uint16_t thickness) noexcept
 {
 
     const auto dim{screen::get_virtual_screen_size()};

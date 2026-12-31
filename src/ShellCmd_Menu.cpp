@@ -5,16 +5,16 @@
 #include <cstring>
 #include <utility>
 
-#include "pico/time.h"
+#include "platform/platform.hpp"
 
 #include "chippie/chippie.hpp"
-#include "utils/Cursor.hpp"
 #include "demo.hpp"
 #include "gamepad/gamepad.hpp"
 #include "revenge/revenge.hpp"
 #include "screen/screen.hpp"
 #include "snake/snake.hpp"
 #include "tetris/tetris.hpp"
+#include "utils/Cursor.hpp"
 
 namespace
 {
@@ -44,29 +44,29 @@ std::array<std::pair<const char *, void (*)(void)>, 6> g_f_table{
     std::make_pair("Rattler Race",
                    [] {
                        snake::run();
-                       sleep_ms(100);
+                       bsio::platform::sleep_for_ms(100);
                    }),
     std::make_pair("Tetris",
                    [] {
                        tetris::run();
-                       sleep_ms(100);
+                       bsio::platform::sleep_for_ms(100);
                    }),
     std::make_pair("Rodent's Revenge",
                    [] {
                        revenge::run();
-                       sleep_ms(100);
+                       bsio::platform::sleep_for_ms(100);
                    }),
 #ifdef CHIPPIE_IS_GIRL
     std::make_pair("Claire's Challenge",
                    [] {
                        chippie::run();
-                       sleep_ms(100);
+                       bsio::platform::sleep_for_ms(100);
                    }),
 #else
     std::make_pair("Steven's Challenge",
                    [] {
-                     chippie::run();
-                     sleep_ms(100);
+                       chippie::run();
+                       bsio::platform::sleep_for_ms(100);
                    }),
 #endif
 
@@ -127,7 +127,7 @@ void init_menu_cfg() noexcept
         {
             break;
         }
-        sleep_ms(10);
+        bsio::platform::sleep_for_ms(10);
     }
 
     return result;
@@ -225,6 +225,7 @@ int ShellCmd_Menu(int, const char *[]) noexcept
             return -1;
         }
         draw_menu();
+        printf("menu drawn\n");
 
         bool in_menu{true};
         while (in_menu)
@@ -240,6 +241,7 @@ int ShellCmd_Menu(int, const char *[]) noexcept
              *
              */
             const UserInstruction input{process_user_input()};
+            // screen::pause_screen();
             switch (input)
             {
             case UserInstruction::CURSOR_UP:
@@ -269,6 +271,7 @@ int ShellCmd_Menu(int, const char *[]) noexcept
                 wait_for_noaction = false;
                 break;
             }
+            // screen::resume_screen();
         }
     }
 

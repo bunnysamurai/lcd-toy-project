@@ -11,19 +11,19 @@
 
 #include "common/rng.hpp"
 #include "gamepad/gamepad.hpp"
+#include "platform/platform.hpp"
 #include "screen/gfx/cursor_menu_dialog.hpp"
 #include "screen/gfx/dialog.hpp"
 #include "screen/gfx/number_dialog.hpp"
 #include "screen/glyphs/letters.hpp"
 
-#include "pico/time.h"
-
 #include <array>
+#include <cstdint>
 #include <cstring>
 
 // #define DEBUG_PRINT
 #ifdef DEBUG_PRINT
-#include <pico/printf.h>
+#include "platform/printf.hpp"
 #endif
 
 namespace chippie
@@ -31,8 +31,8 @@ namespace chippie
 namespace
 {
 
-constexpr int PAINT_TIME_INTERVAL_US{33'333};
-constexpr int64_t GAME_LOOP_INTERVAL_US{1'000};
+constexpr steady_clock_source::time_diff_t PAINT_TIME_INTERVAL_US{33'333};
+constexpr steady_clock_source::time_diff_t GAME_LOOP_INTERVAL_US{1'000};
 
 void screen_init() noexcept
 {
@@ -356,7 +356,7 @@ void process_opening_level_dialog(state &game_state) noexcept
     screen::gfx::display_dialog_box(game_state.level_name_text);
 
     /* FIXME hack, wait for user to release button instead? */
-    sleep_ms(1000);
+    bsio::platform::sleep_for_ms(1000);
 
     /* spin until the user presses a button */
     while (true)
@@ -370,7 +370,7 @@ void process_opening_level_dialog(state &game_state) noexcept
         }
 
         /* TODO pico-sdk specific call should be abstracted for better portability */
-        sleep_ms(1);
+        bsio::platform::sleep_for_ms(1);
     }
 
     game_state.countdown_timer.reset();
@@ -406,7 +406,8 @@ void sleep_until_next_game_loop_iteration(const steady_clock_source::time_base_t
                        steady_clock_source::time_diff(start, steady_clock_source::now()),
                        GAME_LOOP_INTERVAL_US - process_duration);
 #endif
-                sleep_us(GAME_LOOP_INTERVAL_US - process_duration);
+                bsio::platform::sleep_for_ms(
+                    bsio::platform::to_integral_milliseconds(GAME_LOOP_INTERVAL_US - process_duration));
             }
 }
 } // namespace

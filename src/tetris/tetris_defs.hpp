@@ -9,13 +9,14 @@
 #include "screen/TileDef.h"
 #include "screen/glyphs/letters.hpp"
 #include "screen/screen.hpp"
+#include "platform/time.hpp"
 
 namespace tetris {
 inline constexpr uint32_t PLAY_NO_COLS{10};
 inline constexpr uint32_t PLAY_NO_ROWS{20};
 inline constexpr uint32_t SQUARE_SIZE{12};
-inline constexpr int32_t INITIAL_GAME_TICK_US{1'000'000};
-inline constexpr int32_t INPUT_POLL_TICK_US{10'000};
+inline constexpr bsio::platform::steady_clock::time_diff_t INITIAL_GAME_TICK_US{1'000'000};
+inline constexpr bsio::platform::steady_clock::time_diff_t INPUT_POLL_TICK_US{10'000};
 
 struct Location {
   uint32_t x;

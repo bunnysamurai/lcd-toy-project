@@ -18,7 +18,7 @@ namespace chippie::purple_ball
 namespace
 {
 
-constexpr uint64_t PURPLE_BALL_VELOCITY_US{250'000}; /* time is in us */
+constexpr steady_clock_source::time_diff_t PURPLE_BALL_VELOCITY_US{250'000}; /* time is in us */
 
 [[nodiscard]] std::pair<Grid::Location, direction> compute_next_location(const entity &ent) noexcept
 {
@@ -60,8 +60,8 @@ constexpr uint64_t PURPLE_BALL_VELOCITY_US{250'000}; /* time is in us */
 |_|    \__,_|_.__/|_|_|\___|
 
 */
-[[nodiscard]] entity create(state &game_state, Grid::Location xy, direction dir, uint8_t uuid,
-                            uint64_t next_time) noexcept
+entity create(state &game_state, Grid::Location xy, direction dir, uint8_t uuid,
+              steady_clock_source::time_base_t next_time) noexcept
 {
     return {
         .loc = xy,
@@ -85,7 +85,7 @@ entity_state_machine get_state_functions() noexcept
     };
 }
 
-[[nodiscard]] uint64_t get_velocity() noexcept
+[[nodiscard]] steady_clock_source::time_diff_t get_velocity() noexcept
 {
     return PURPLE_BALL_VELOCITY_US;
 }

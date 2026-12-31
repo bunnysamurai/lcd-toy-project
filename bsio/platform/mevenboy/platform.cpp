@@ -1,16 +1,21 @@
 #include "platform/platform.hpp"
+
 #include <array>
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
 
-#include "utils/TextConsole.hpp"
 #include "keyboard/TinyUsbKeyboard.hpp"
+#include "rng_impl.hpp"
 #include "screen/TileBuffer.hpp"
 #include "screen/screen.hpp"
+#include "status_utilities.hpp"
+#include "utils/TextConsole.hpp"
 
 #include "pico/stdio.h"
 #include "pico/stdio/driver.h"
+#include "pico/time.h"
+#include "pico/platform.h"
 #if defined(BUILD_WITH_STDIO_USB)
 #include "pico/stdio_usb.h"
 #endif
@@ -67,7 +72,7 @@ void stdio_init_mine()
 
 namespace bsio::platform
 {
-bool init()
+bool init() noexcept
 {
     /* TODO platform-specific initialization needs to occur here */
     if (!screen::set_console_mode())
@@ -83,4 +88,49 @@ bool init()
     return true;
 }
 
-} // namespace platform
+void sleep_for_ms(uint32_t value) noexcept
+{
+    sleep_ms(value);
+}
+
+[[noreturn]] void panic()
+{
+    BlinkStatus{BlinkStatus::Milliseconds{250}}.blink_forever();
+}
+
+void set_seed(int seed_value) noexcept
+{
+    details::set_seed(seed_value);
+}
+
+uint32_t prng() noexcept
+{
+    return details::prng();
+}
+
+int putchar(int c, FILE *)
+{
+    return stdio_putchar(c);
+}
+
+int flush(FILE *)
+{
+    stdio_flush();
+    return 0;
+}
+
+int getchar(FILE *)
+{
+    return stdio_getchar();
+}
+
+
+void spin_until_condition(condition_callback_t condition_cb)
+{
+    while(!condition_cb())
+    {
+        tight_loop_contents();
+    }
+}
+
+} // namespace bsio::platform

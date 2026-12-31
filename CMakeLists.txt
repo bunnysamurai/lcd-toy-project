@@ -1,8 +1,8 @@
 cmake_minimum_required(VERSION 3.19)
 
-option( BUILD_TESTS "build tests instead" OFF)
+option( BUILD_TESTS "build tests instead" OFF )
 
-if( NOT BUILD_TESTS )
+if( ( NOT BUILD_TESTS ) AND ( NOT PLATFORM_CONFIG STREQUAL "desktop" ) )
 
 # per the instructions on the [github README](https://github.com/raspberrypi/pico-sdk) for automatic download from GitHub. None of this manual rubbish.
 set(PICO_SDK_PATH /home/bunnysamurai/sw/pico-sdk)
@@ -37,8 +37,11 @@ run_all_tests(${PROJECT_NAME})
 
 else()
 
-# boilerplate, always after project()
-pico_sdk_init()
+if( NOT PLATFORM_CONFIG STREQUAL "desktop" )
+    # boilerplate, always after project()
+    pico_sdk_init()
+else()
+endif()
 
 add_subdirectory(bsio)
 add_subdirectory(ben_shell)

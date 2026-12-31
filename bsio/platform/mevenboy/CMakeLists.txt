@@ -1,10 +1,16 @@
 # platform-specific stuff for the MevenBoy
 
 
-add_library(bsio_platform STATIC platform.cpp)
+add_library(bsio_platform STATIC platform.cpp status_utilities.cpp rng_impl.cpp)
 
-target_link_libraries(bsio_platform PUBLIC pico_stdio pico_stdlib bsio_includes bsio_utils)
+target_link_libraries(bsio_platform PUBLIC 
+    pico_stdio 
+    pico_stdlib 
+    pico_rand
+    bsio_includes 
+    bsio_utils)
 target_include_directories(bsio_platform PUBLIC ${CMAKE_CURRENT_LIST_DIR})
+target_compile_definitions(bsio_platform PUBLIC -DPLATFORM_MEVENBOY)
 
 if( STDIO_TO_SCREEN )
     message(STATUS "stdio over screen and keyboard")

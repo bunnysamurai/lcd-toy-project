@@ -220,11 +220,8 @@ inline void handle_red_button(entity &ent) noexcept
         printf("calling generate on a red button\n");
 #endif
         /* activate the clone machine */
-        // redbutton->generate(game_state, (ent.next_time - get_entity_velocity(ent.identity)));
-        const auto corrected_time{(game_state.the_clock.now() / game_state.entity_epoch_start) *
-                                  game_state.entity_epoch_start};
-        redbutton->generate(game_state, corrected_time);
-        // redbutton->generate(game_state, game_state.entity_epoch_start);
+        redbutton->generate(
+            game_state, steady_clock_source::increment_time_point(ent.next_time, -get_entity_velocity(ent.identity)));
     }
 }
 
@@ -283,20 +280,14 @@ inline void handle_teleporter(entity &ent) noexcept
 
     ent.loc = newloc;
     ent.facing = newfacing;
-    ent.next_time = ent.next_time - get_entity_velocity(ent.identity) + TELEPORT_TIC_PERIOD_US;
+    ent.next_time = ent.game_state->the_clock.increment_time_point(
+        ent.next_time, TELEPORT_TIC_PERIOD_US - get_entity_velocity(ent.identity));
 }
 
 } // namespace
 
 void apply_terrain_entry_effect(entity &ent, terrain_type terrain) noexcept
 {
-    auto &&handle_ice_entry{[&]() {
-        auto &game_state{*ent.game_state};
-        const auto corrected_time{(game_state.the_clock.now() / game_state.entity_epoch_start) *
-                                  game_state.entity_epoch_start};
-        ent.next_time = corrected_time;
-    }};
-
     auto &map_tile{ent.game_state->the_map[ent.loc]};
 
     switch (terrain)
@@ -428,7 +419,6 @@ void apply_terrain_entry_effect(entity &ent, terrain_type terrain) noexcept
     case terrain_type::ICE_TOPRIGHT:
     case terrain_type::ICE_BOTLEFT:
     case terrain_type::ICE_BOTRIGHT:
-        handle_ice_entry();
         break;
 
     /* and the rest */
@@ -447,12 +437,6 @@ void apply_terrain_entry_effect(entity &ent, terrain_type terrain) noexcept
 
 void apply_terrain_exit_effect(entity &ent, terrain_type terrain) noexcept
 {
-    auto &&handle_ice_exit{[&]() {
-        auto &game_state{*ent.game_state};
-        const auto corrected_time{(game_state.the_clock.now() / game_state.entity_epoch_start) *
-                                  game_state.entity_epoch_start};
-        ent.next_time = game_state.the_clock.increment_time_point(corrected_time, get_entity_velocity(ent.identity));
-    }};
     switch (terrain)
     {
     case terrain_type::HINT:
@@ -493,8 +477,8 @@ void apply_terrain_exit_effect(entity &ent, terrain_type terrain) noexcept
     case terrain_type::ICE_TOPRIGHT:
     case terrain_type::ICE_BOTLEFT:
     case terrain_type::ICE_BOTRIGHT:
-        handle_ice_exit();
         break;
+
     case terrain_type::PUSH_FLOOR_UP:
     case terrain_type::PUSH_FLOOR_DOWN:
     case terrain_type::PUSH_FLOOR_LEFT:
@@ -584,7 +568,7 @@ void apply_terrain_override_effect(entity &ent, Grid::Location &nextloc, directi
             }
             /* force the move at a fixed rate */
             ent.next_time = ent.game_state->the_clock.increment_time_point(
-                (ent.next_time - get_entity_velocity(ent.identity)), FIXED_PERIOD_US);
+                ent.next_time, FIXED_PERIOD_US - get_entity_velocity(ent.identity));
         }
         break;
     /* push floors allow movements if it's orthogonal to the floor's direction */
@@ -599,7 +583,8 @@ void apply_terrain_override_effect(entity &ent, Grid::Location &nextloc, directi
             nextloc = move(ent.loc, ent.facing);
             nextfacing = to_direction(terrain);
             /* force the move at a fixed rate */
-            ent.next_time = ent.next_time - get_entity_velocity(ent.identity) + FIXED_PERIOD_US;
+            ent.next_time = ent.game_state->the_clock.increment_time_point(
+                ent.next_time, FIXED_PERIOD_US - get_entity_velocity(ent.identity));
         }
         break;
     case terrain_type::PUSH_FLOOR_LEFT:
@@ -611,7 +596,8 @@ void apply_terrain_override_effect(entity &ent, Grid::Location &nextloc, directi
             nextloc = move(ent.loc, ent.facing);
             nextfacing = to_direction(terrain);
             /* force the move at a fixed rate */
-            ent.next_time = ent.next_time - get_entity_velocity(ent.identity) + FIXED_PERIOD_US;
+            ent.next_time = ent.game_state->the_clock.increment_time_point(
+                ent.next_time, FIXED_PERIOD_US - get_entity_velocity(ent.identity));
         }
         break;
     case terrain_type::PUSH_FLOOR_MULTI:
@@ -620,7 +606,8 @@ void apply_terrain_override_effect(entity &ent, Grid::Location &nextloc, directi
             nextloc = move(ent.loc, ent.facing);
             nextfacing = ent.facing;
             /* force the move at a fixed rate */
-            ent.next_time = ent.next_time - get_entity_velocity(ent.identity) + FIXED_PERIOD_US;
+            ent.next_time = ent.game_state->the_clock.increment_time_point(
+                ent.next_time, FIXED_PERIOD_US - get_entity_velocity(ent.identity));
         }
         break;
     case terrain_type::THIN_WALL_TOP:

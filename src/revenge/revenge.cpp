@@ -12,14 +12,11 @@
 #include "common/screen_utils.hpp"
 #include "embp/circular_array.hpp"
 #include "gamepad/gamepad.hpp"
-#include "revenge_tiles.hpp"
+#include "platform/platform.hpp"
 #include "screen/glyphs/letter_utils.hpp"
 #include "screen/glyphs/letters.hpp"
 #include "screen/screen.hpp"
 #include "screen/tile.hpp"
-
-#include "pico/rand.h"
-#include "pico/time.h"
 
 // clang-format off
 /*
@@ -248,11 +245,12 @@ void draw_grid_tile(grid_t xx, grid_t yy, const screen::Tile &tile) noexcept
     }};
 
     /* we use 9 bits for "roll of the dice", so we can use a single call to
-     * get_rand_32 3 times before we need to call it again.*/
+     * bsio::platform::prng 3 times before we need to call it again.*/
     static constexpr uint32_t NUMBER_OF_INNER_TRIES{3};
     for (;;)
     {
-        auto number{get_rand_32()};
+
+        auto number{bsio::platform::prng()};
 
         for (uint32_t ii = 0; ii < NUMBER_OF_INNER_TRIES; ++ii)
         {
@@ -566,7 +564,7 @@ void add_cats_to_play(uint8_t number_of_cats) noexcept
     */
 
     static_assert(sizeof(uint32_t) * 8 > MAX_NUMBER_OF_CATS);
-    uint32_t randnum{get_rand_32()};
+    uint32_t randnum{bsio::platform::prng()};
     uint32_t sitting_cats_count{};
     for (auto &cat : g_cats)
     {
@@ -789,7 +787,7 @@ void process_easter_egg()
     // don't care about performance here!  so hack this in
     for (uint32_t oidx = 0; oidx < std::size(LIST_OF_NAMES); ++oidx)
     {
-        const auto idx{get_rand_32() % std::size(ordered)};
+        const auto idx{bsio::platform::prng() % std::size(ordered)};
         rolls[oidx] = ordered[idx];
         ordered.erase(std::next(std::begin(ordered), idx));
     }
@@ -1209,7 +1207,7 @@ void run()
         }
 #endif
 
-        sleep_us(1000);
+        bsio::platform::sleep_for_ms(1000);
     }
 }
 

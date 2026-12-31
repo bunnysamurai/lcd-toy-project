@@ -55,7 +55,7 @@ namespace chippie
     return {};
 }
 
-[[nodiscard]] uint64_t get_entity_velocity(entity_type id) noexcept
+[[nodiscard]] steady_clock_source::time_diff_t get_entity_velocity(entity_type id) noexcept
 {
     switch (id)
     {
@@ -91,7 +91,7 @@ namespace chippie
 }
 
 entity create_entity(entity_type ent_id, Grid::Location location, direction facing, uint8_t uuid, state &game_state,
-                     uint64_t next_time) noexcept
+                     steady_clock_source::time_base_t next_time) noexcept
 {
     switch (ent_id)
     {

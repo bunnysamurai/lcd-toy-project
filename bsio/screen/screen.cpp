@@ -8,16 +8,15 @@
 
 #include "screen_def.h"
 
-#include "pico/time.h"
-#include "pico.h"
+#include "platform/platform.hpp"
 
-// #define PRINT_DEBUG
+#define PRINT_DEBUG
 #ifdef PRINT_DEBUG
-#include <pico/printf.h>
+#include "platform/printf.hpp"
 #endif
 
 #include "screen/screen_impl.hpp"
-#include "screen/screensize.h"
+#include "screen/screensize.hpp"
 
 #include "TileBuffer.hpp"
 #include "glyphs/letters.hpp"
@@ -103,7 +102,7 @@ void set_virtual_screen_size([[maybe_unused]] Position new_topleft, Dimensions n
     return bitsizeof(get_format()) * width / 8;
 }
 
-uint8_t *__time_critical_func(get_video_buffer)() noexcept
+uint8_t *get_video_buffer() noexcept
 {
     return std::data(frame_buffer);
 }
@@ -150,7 +149,7 @@ void pause_screen() noexcept
 void resume_screen() noexcept
 {
     screen_impl::resume_screen();
-    sleep_ms(1);
+    bsio::platform::sleep_for_ms(1);
 }
 
 /* =========================================================== */
@@ -199,17 +198,10 @@ void draw_tile(uint32_t xpos, uint32_t ypos, Tile tile)
     }
 }
 
-void draw_tile_with_replacement(uint32_t xpos, uint32_t ypos, Tile tile, uint32_t pattern, uint32_t replacement)
-{
-}
-
 void fill_screen(uint32_t raw_value)
 {
     auto *p_vbuf{std::data(frame_buffer)};
     memset(p_vbuf, static_cast<uint8_t>(raw_value), std::size(frame_buffer));
-    // for (auto &pix : frame_buffer) {
-    //   pix = static_cast<uint8_t>(raw_value);
-    // }
 }
 
 /** @brief compute the byte offset into a row */
@@ -395,7 +387,7 @@ void melt(uint32_t replacement_value)
 
     for (;;)
     {
-        sleep_us(10);
+        bsio::platform::sleep_for_ms(10);
         bool we_are_done{true};
         for (uint32_t idx = 0; idx < SECARRLEN; ++idx)
         {
@@ -451,7 +443,8 @@ void poke8bpp(uint32_t xpos, uint32_t row_start_byte, uint32_t value) noexcept
     pbuf[row_start_byte + xpos] = value;
 }
 
-void __time_critical_func(poke4bpp)(uint32_t xpos, uint32_t row_start_byte, uint32_t value) noexcept
+// void __time_critical_func(poke4bpp)(uint32_t xpos, uint32_t row_start_byte, uint32_t value) noexcept
+void poke4bpp(uint32_t xpos, uint32_t row_start_byte, uint32_t value) noexcept
 {
     static constexpr uint32_t mask{(1 << bitsizeof(Format::GREY4)) - 1};
     static constexpr std::array<uint32_t, 2> clearmask{

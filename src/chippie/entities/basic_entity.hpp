@@ -34,7 +34,7 @@ struct entity
     Grid::Location loc;
     entity_type identity;
     direction facing;
-    uint64_t next_time; /* useful for knowing when to processing moving */
+    steady_clock_source::time_base_t next_time; /* useful for knowing when to processing moving */
 
     /* bitfield for various states */
     uint8_t alive : 1 {true};    /* if set to false, game logic will remove this entity from the game state */
@@ -47,7 +47,7 @@ struct entity
 };
 
 [[nodiscard]] entity create_entity(entity_type ent_id, Grid::Location location, direction facing, uint8_t uuid,
-                                   state &game_state, uint64_t next_time = 0) noexcept;
+                                   state &game_state, steady_clock_source::time_base_t next_time = {}) noexcept;
 
 enum struct collision_action
 {
@@ -114,7 +114,7 @@ constexpr void move_relative_direction(entity &ent, relative_direction dir) noex
 /**
     @brief Retrieve entity-specific velocity for next-move.
  */
-[[nodiscard]] uint64_t get_entity_velocity(entity_type id) noexcept;
+[[nodiscard]] steady_clock_source::time_diff_t get_entity_velocity(entity_type id) noexcept;
 
 /** @brief common catch-all for entity edge case.
 
